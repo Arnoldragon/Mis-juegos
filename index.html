@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<title>Mis juegos</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--tx:#1b1f2a;--mut:#626878;--bd:#d8dbe4;--ac:#2d5fd0;
+--s0:#e2e4ea;--s0t:#43485a;--s1:#cdeed8;--s1t:#11582a;--s2:#f8e19a;--s2t:#62440a;--s3:#f7d0cc;--s3t:#86201a}
+@media(prefers-color-scheme:dark){:root{--bg:#141722;--card:#202536;--tx:#ecedf2;--mut:#9aa0b3;--bd:#363c52;--ac:#86a8f7;
+--s0:#383d50;--s0t:#d4d7e2;--s1:#1d4a2e;--s1t:#b6efc8;--s2:#5a4710;--s2t:#fbe8a0;--s3:#5a2420;--s3t:#f8c9c5}}
+*{box-sizing:border-box}
+body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.net{font-size:.8rem;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select,button,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px;min-width:0}
+button{cursor:pointer}button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+#add{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.75rem;color:var(--mut);gap:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1;min-width:140px}
+.chip{border-radius:999px;padding:5px 12px;font-size:.85rem}.chip.on{outline:2px solid var(--ac)}
+.row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
+.cov{flex:none;width:64px;height:88px;border-radius:6px;background:var(--s0);color:var(--s0t);display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;padding:0;border:1px solid var(--bd)}
+.cov img{width:100%;height:100%;object-fit:cover}
+.fl{flex:1;display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;min-width:0}
+.fl input,.fl select{width:100%}
+select.s0{background:var(--s0);color:var(--s0t)}select.s1{background:var(--s1);color:var(--s1t)}
+select.s2{background:var(--s2);color:var(--s2t)}select.s3{background:var(--s3);color:var(--s3t)}select{font-weight:600}
+.acts{display:flex;gap:4px}
+.cnt,.msg{font-size:.85rem;color:var(--mut)}.cnt{margin:0 0 6px}.msg{margin:6px 0}
+.empty{color:var(--mut);text-align:center;padding:24px 0}
+textarea{width:100%;min-height:100px;font-family:ui-monospace,monospace;font-size:.85rem}
+details summary{cursor:pointer;font-weight:600}
+@media(max-width:640px){#add{grid-template-columns:1fr 1fr}#add label:first-child{grid-column:1/-1}
+.fl{grid-template-columns:1fr 1fr}.fl .t{grid-column:1/-1}.acts{grid-column:1/-1}}
+</style></head><body><main>
+<header><h1>🎮 Mis juegos</h1><span class="net" id="net"></span></header>
+<form id="add" class="box" onsubmit="return false">
+<label>Título del juego<input id="t" placeholder="Ej: Super Mario Galaxy" autocomplete="off"></label>
+<label>Plataforma<input id="p" list="plats" placeholder="PC, PS2, Switch…" autocomplete="off"></label>
+<label>Estado<select id="s"></select></label>
+<label>Finalizado<input id="f" type="date"></label>
+<button class="pri" id="btn">Agregar</button>
+</form>
+<datalist id="plats"></datalist>
+<div class="tools"><input type="search" id="q" placeholder="Buscar juego o plataforma…"><span id="chips" style="display:contents"></span></div>
+<div class="box"><p class="cnt" id="cnt"></p><div id="list"></div>
+<button id="covs">Buscar carátulas faltantes</button> <span class="msg" id="covMsg"></span></div>
+
+<details class="box"><summary>Sincronización con Google Sheets</summary>
+<p class="msg">Pegá la dirección de tu Apps Script (ver README) y la clave que elegiste.</p>
+<div class="tools"><input id="url" placeholder="https://script.google.com/macros/s/…/exec" style="flex:2"><input id="tok" placeholder="Clave" style="flex:1"></div>
+<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="wifi" checked> Sincronizar automáticamente solo con Wi-Fi</label>
+<div class="tools" style="margin-top:8px"><button class="pri" id="syncNow">Sincronizar ahora</button></div>
+<div class="msg" id="syncMsg"></div></details>
+
+<details class="box"><summary>Importar / exportar</summary>
+<p class="msg">Copiá las celdas de tu hoja (Título, Plataforma, Estado, Finalizado) y pegalas acá, o subí un .csv. Los repetidos se omiten.</p>
+<textarea id="imp" placeholder="Pegá aquí tus filas…"></textarea>
+<div class="tools" style="margin:8px 0 0"><button class="pri" id="doImp">Importar texto</button>
+<input type="file" id="file" accept=".csv,.tsv,.txt"><button id="exp">Exportar para pegar en Sheets</button></div>
+<div class="msg" id="impMsg"></div></details>
+<input type="file" id="img" accept="image/*" hidden>
+</main>
+<script>
+var ST=['Sin empezar','Jugando','Completado','Abandonado'];
+var BASE=['PC','PS1','PS2','PS3','PS4','PS5','PSP','NES','SNES','Nintendo 64','GameCube','Wii','Switch','Game Boy','Mega Drive','Xbox','Android'];
+var KEY='mis-juegos-v2',games=[],filter=-1,cfg={url:'',tok:'',wifi:true,last:0},timer,busy=false,imgFor=null;
+function $(i){return document.getElementById(i)}
+function load(){try{games=JSON.parse(localStorage.getItem(KEY)||'[]')||[];Object.assign(cfg,JSON.parse(localStorage.getItem(KEY+'cfg')||'{}'))}catch(e){games=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(games));localStorage.setItem(KEY+'cfg',JSON.stringify(cfg))}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function touch(g){g.u=Date.now();save();later()}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fillSel(sel,v){sel.innerHTML='';ST.forEach(function(n,i){var o=document.createElement('option');o.value=i;o.textContent=n;sel.appendChild(o)});sel.value=v;sel.className='s'+v}
+function live(){return games.filter(function(g){return !g.d})}
+function plats(){var set={};BASE.concat(live().map(function(g){return g.p})).forEach(function(p){if(p)set[p]=1});
+ var dl=$('plats');dl.innerHTML='';Object.keys(set).sort().forEach(function(p){var o=document.createElement('option');o.value=p;dl.appendChild(o)})}
+function btn(txt,title,fn){var b=document.createElement('button');b.textContent=txt;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b}
+function render(){
+ plats();var q=$('q').value.trim().toLowerCase();
+ var rows=live().filter(function(g){return (filter<0||g.s===filter)&&(!q||(g.t+' '+g.p).toLowerCase().indexOf(q)>=0)});
+ $('cnt').textContent=rows.length+' de '+live().length+' juegos';
+ var L=$('list');L.innerHTML='';
+ if(!rows.length)L.innerHTML='<div class="empty">No hay juegos para mostrar. Agregá el primero arriba.</div>';
+ rows.forEach(function(g){
+  var r=document.createElement('div');r.className='row';
+  var cv=document.createElement('button');cv.className='cov';cv.title='Cambiar carátula';cv.setAttribute('aria-label','Cambiar carátula');
+  if(g.c){var im=document.createElement('img');im.src=g.c;im.alt='Carátula de '+g.t;im.onerror=function(){cv.textContent='🎮'};cv.appendChild(im)}else cv.textContent='🎮';
+  cv.onclick=function(){var u=prompt('Dirección (URL) de la imagen.\nDejá vacío para elegir un archivo de tu dispositivo.',g.c&&g.c.indexOf('data:')!==0?g.c:'');
+   if(u===null)return;u=u.trim();if(u){g.c=u;touch(g);render()}else{imgFor=g;$('img').click()}};
+  var fl=document.createElement('div');fl.className='fl';
+  var t=document.createElement('input');t.value=g.t;t.className='t';t.onchange=function(){g.t=t.value.trim()||g.t;touch(g)};
+  var p=document.createElement('input');p.value=g.p;p.setAttribute('list','plats');p.placeholder='Plataforma';p.onchange=function(){g.p=p.value.trim();touch(g);plats()};
+  var s=document.createElement('select');fillSel(s,g.s);s.onchange=function(){g.s=+s.value;if(g.s===2&&!g.f)g.f=today();touch(g);render()};
+  var f=document.createElement('input');f.type='date';f.value=g.f||'';f.onchange=function(){g.f=f.value;touch(g)};
+  var a=document.createElement('div');a.className='acts';
+  a.appendChild(btn('🔍','Buscar carátula en internet',function(){findCover(g,true)}));
+  a.appendChild(btn('✕','Eliminar',function(){if(confirm('¿Eliminar “'+g.t+'”?')){g.d=true;touch(g);render()}}));
+  [t,p,s,f,a].forEach(function(e){fl.appendChild(e)});r.appendChild(cv);r.appendChild(fl);L.appendChild(r)});
+ var C=$('chips');C.innerHTML='';
+ [['Todos',-1]].concat(ST.map(function(n,i){return [n,i]})).forEach(function(x){
+  var b=document.createElement('button');b.textContent=x[0];b.className='chip'+(filter===x[1]?' on':'');
+  if(x[1]>=0){b.style.background='var(--s'+x[1]+')';b.style.color='var(--s'+x[1]+'t)'}
+  b.onclick=function(){filter=x[1];render()};C.appendChild(b)})}
+function add(){var t=$('t').value.trim();if(!t){$('t').focus();return}
+ var s=+$('s').value,f=$('f').value;if(s===2&&!f)f=today();
+ var g={id:uid(),t:t,p:$('p').value.trim(),s:s,f:f,c:'',u:Date.now()};games.unshift(g);save();
+ $('t').value='';$('f').value='';fillSel($('s'),0);render();$('t').focus();findCover(g,false);later()}
+/* Carátulas: Wikipedia (sin clave). Se prueba con y sin plataforma. */
+function wiki(q){return fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=300&format=json&origin=*')
+ .then(function(r){return r.json()}).then(function(j){var pg=j.query&&j.query.pages;if(!pg)return '';
+  var a=Object.keys(pg).map(function(k){return pg[k]}).sort(function(x,y){return x.index-y.index});
+  for(var i=0;i<a.length;i++)if(a[i].thumbnail)return a[i].thumbnail.source;return ''})}
+function findCover(g,manual){
+ if(!navigator.onLine){if(manual)alert('Sin conexión: la carátula se podrá buscar cuando vuelvas a estar en línea.');return Promise.resolve(false)}
+ return wiki(g.t+' '+(g.p||'')+' video game').then(function(u){return u||wiki(g.t+' video game')}).then(function(u){
+  if(u){g.c=u;touch(g);render();return true}if(manual)alert('No encontré una carátula. Tocá la imagen para poner una dirección o subir un archivo.');return false}).catch(function(){return false})}
+$('covs').onclick=function(){var m=live().filter(function(g){return !g.c});if(!m.length){$('covMsg').textContent='Todos los juegos tienen carátula.';return}
+ var n=0,i=0;(function next(){if(i>=m.length){$('covMsg').textContent='Carátulas encontradas: '+n+' de '+m.length+'.';return}
+  $('covMsg').textContent='Buscando '+(i+1)+' de '+m.length+'…';findCover(m[i++],false).then(function(ok){if(ok)n++;next()})})()};
+$('img').onchange=function(e){var file=e.target.files[0];e.target.value='';if(!file||!imgFor)return;var g=imgFor,rd=new FileReader();
+ rd.onload=function(){var im=new Image();im.onload=function(){var w=220,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(im,0,0,w,h);g.c=c.toDataURL('image/jpeg',.7);touch(g);render()};im.src=rd.result};rd.readAsDataURL(file)};
+/* Sincronización con Google Sheets (Apps Script) */
+function okNet(manual){if(!navigator.onLine)return false;if(manual||!cfg.wifi)return true;var c=navigator.connection;if(c&&c.type)return c.type==='wifi'||c.type==='ethernet';return true}
+function later(){clearTimeout(timer);timer=setTimeout(function(){sync(false)},3000)}
+function sync(manual){var m=$('syncMsg');
+ if(!cfg.url||!cfg.tok){if(manual)m.textContent='Completá la dirección y la clave.';return}
+ if(busy)return;if(!okNet(manual)){if(manual)m.textContent='Sin conexión.';return}
+ busy=true;m.textContent='Sincronizando…';
+ fetch(cfg.url,{method:'POST',body:JSON.stringify({token:cfg.tok,games:games})}).then(function(r){return r.json()}).then(function(j){
+  if(j.error)throw new Error(j.error);var by={};games.forEach(function(g){by[g.id]=g});
+  j.games.forEach(function(r){var l=by[r.id];if(!l)games.push(r);else if((r.u||0)>(l.u||0))Object.assign(l,r)});
+  cfg.last=Date.now();save();render();m.textContent='Sincronizado: '+new Date(cfg.last).toLocaleString('es-AR')})
+ .catch(function(e){m.textContent='No se pudo sincronizar ('+e.message+'). Se reintentará.'}).then(function(){busy=false})}
+$('url').onchange=$('tok').onchange=$('wifi').onchange=function(){cfg.url=$('url').value.trim();cfg.tok=$('tok').value.trim();cfg.wifi=$('wifi').checked;save();sync(true)};
+$('syncNow').onclick=function(){cfg.url=$('url').value.trim();cfg.tok=$('tok').value.trim();save();sync(true)};
+/* Importar / exportar */
+function parse(text){var first=text.split(/\r?\n/)[0]||'';
+ var dl=first.indexOf('\t')>=0?'\t':(first.split(';').length>first.split(',').length?';':',');
+ var rows=[],row=[],cur='',q=false;
+ for(var i=0;i<text.length;i++){var c=text[i];
+  if(q){if(c=='"'){if(text[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c=='"')q=true;else if(c==dl){row.push(cur);cur=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&text[i+1]=='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=c}
+ if(cur||row.length){row.push(cur);rows.push(row)}
+ return rows.filter(function(r){return r.some(function(x){return x.trim()})})}
+function normState(v){v=(v||'').toLowerCase();if(/complet|termin|final|pasad|100/.test(v))return 2;if(/jug|curso|actual/.test(v))return 1;if(/abandon|dropp/.test(v))return 3;return 0}
+function normDate(v){v=(v||'').trim();var m;
+ if(m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;if(/^\d{4}$/.test(v))return v+'-01-01';return ''}
+function doImport(text){var rows=parse(text),msg=$('impMsg');if(!rows.length){msg.textContent='No encontré filas para importar.';return}
+ var idx={t:0,p:1,s:2,f:3},h=rows[0].map(function(x){return x.trim().toLowerCase()}),R=/t[ií]tulo|juego|nombre|title|game/;
+ if(h.some(function(x){return R.test(x)})){rows.shift();h.forEach(function(x,i){if(R.test(x))idx.t=i;else if(/plataforma|consola|platform/.test(x))idx.p=i;
+  else if(/estado|status/.test(x))idx.s=i;else if(/finaliz|fecha|termin|a[ñn]o|date/.test(x))idx.f=i})}
+ var n=0,dup=0;rows.forEach(function(r){var t=(r[idx.t]||'').trim();if(!t)return;var p=(r[idx.p]||'').trim();
+  if(live().some(function(g){return g.t.toLowerCase()===t.toLowerCase()&&g.p.toLowerCase()===p.toLowerCase()})){dup++;return}
+  var f=normDate(r[idx.f]),s=normState(r[idx.s]);if(f&&s===0)s=2;games.push({id:uid(),t:t,p:p,s:s,f:f,c:'',u:Date.now()});n++});
+ save();render();later();msg.textContent='Importados: '+n+(dup?' · omitidos por repetidos: '+dup:'')+'. Usá “Buscar carátulas faltantes” para completar las imágenes.'}
+function fmt(d){if(!d)return '';var a=d.split('-');return (+a[2])+'/'+(+a[1])+'/'+a[0]}
+$('btn').onclick=add;$('t').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+fillSel($('s'),0);$('s').onchange=function(){$('s').className='s'+$('s').value};$('q').oninput=render;
+$('doImp').onclick=function(){doImport($('imp').value)};
+$('file').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){doImport(String(r.result))};r.readAsText(f)};
+$('exp').onclick=function(){var a=['Título\tPlataforma\tEstado\tFinalizado'];live().forEach(function(g){a.push([g.t,g.p,ST[g.s],fmt(g.f)].join('\t'))});
+ var ta=$('imp');ta.value=a.join('\n');ta.focus();ta.select();$('impMsg').textContent='Copiá el texto y pegalo en Google Sheets.'};
+function net(){$('net').textContent=navigator.onLine?'● En línea':'○ Sin conexión: los cambios se guardan en este dispositivo'}
+window.addEventListener('online',function(){net();sync(false)});window.addEventListener('offline',net);
+if(navigator.connection)navigator.connection.addEventListener('change',function(){sync(false)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)sync(false)});
+load();$('url').value=cfg.url;$('tok').value=cfg.tok;$('wifi').checked=cfg.wifi;net();render();sync(false);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script></body></html>
