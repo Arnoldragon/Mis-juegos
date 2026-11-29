@@ -64,8 +64,9 @@ details summary{cursor:pointer;font-weight:600}
 <textarea id="imp" placeholder="Pegá aquí tus filas…"></textarea>
 <div class="tools" style="margin:8px 0 0"><button class="pri" id="doImp">Importar texto</button>
 <input type="file" id="file" accept=".csv,.tsv,.txt"><button id="exp">Exportar para pegar en Sheets</button></div>
+<p class="msg">Copia de seguridad: descargá el archivo en un dispositivo y usá “Restaurar copia” en el otro para ver la misma lista.</p>
+<div class="tools"><button class="pri" id="bkp">Descargar copia (.json)</button><label style="flex-direction:row;align-items:center;gap:6px">Restaurar copia <input type="file" id="rst" accept=".json,application/json"></label></div>
 <div class="msg" id="impMsg"></div></details>
-<input type="file" id="img" accept="image/*" hidden>
 </main>
 <script>
 var ST=['Sin empezar','Jugando','Completado','Abandonado'];
@@ -91,9 +92,8 @@ function render(){
  rows.forEach(function(g){
   var r=document.createElement('div');r.className='row';
   var cv=document.createElement('button');cv.className='cov';cv.title='Cambiar carátula';cv.setAttribute('aria-label','Cambiar carátula');
-  if(g.c){var im=document.createElement('img');im.src=g.c;im.alt='Carátula de '+g.t;im.onerror=function(){cv.textContent='🎮'};cv.appendChild(im)}else cv.textContent='🎮';
-  cv.onclick=function(){var u=prompt('Dirección (URL) de la imagen.\nDejá vacío para elegir un archivo de tu dispositivo.',g.c&&g.c.indexOf('data:')!==0?g.c:'');
-   if(u===null)return;u=u.trim();if(u){g.c=u;touch(g);render()}else{imgFor=g;$('img').click()}};
+  if(g.c&&wifiOk()){var im=document.createElement('img');im.loading='lazy';im.referrerPolicy='no-referrer';im.src=g.c;im.alt='Carátula de '+g.t;im.onerror=function(){cv.textContent='🎮'};cv.appendChild(im)}else cv.textContent='🎮';
+  cv.onclick=function(){var u=prompt('Dirección (URL) de la imagen. Dejá vacío para quitarla.',g.c||'');if(u===null)return;g.c=u.trim();touch(g);render()};
   var fl=document.createElement('div');fl.className='fl';
   var t=document.createElement('input');t.value=g.t;t.className='t';t.onchange=function(){g.t=t.value.trim()||g.t;touch(g)};
   var p=document.createElement('input');p.value=g.p;p.setAttribute('list','plats');p.placeholder='Plataforma';p.onchange=function(){g.p=p.value.trim();touch(g);plats()};
@@ -112,23 +112,20 @@ function add(){var t=$('t').value.trim();if(!t){$('t').focus();return}
  var s=+$('s').value,f=$('f').value;if(s===2&&!f)f=today();
  var g={id:uid(),t:t,p:$('p').value.trim(),s:s,f:f,c:'',u:Date.now()};games.unshift(g);save();
  $('t').value='';$('f').value='';fillSel($('s'),0);render();$('t').focus();findCover(g,false);later()}
-/* Carátulas: Wikipedia (sin clave). Se prueba con y sin plataforma. */
-function wiki(q){return fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=300&format=json&origin=*')
- .then(function(r){return r.json()}).then(function(j){var pg=j.query&&j.query.pages;if(!pg)return '';
-  var a=Object.keys(pg).map(function(k){return pg[k]}).sort(function(x,y){return x.index-y.index});
-  for(var i=0;i<a.length;i++)if(a[i].thumbnail)return a[i].thumbnail.source;return ''})}
+/* Carátulas: la dirección (URL) se busca en SteamGridDB a través de tu Apps Script. Solo se guarda el texto de la dirección, nunca la imagen. */
 function findCover(g,manual){
- if(!navigator.onLine){if(manual)alert('Sin conexión: la carátula se podrá buscar cuando vuelvas a estar en línea.');return Promise.resolve(false)}
- return wiki(g.t+' '+(g.p||'')+' video game').then(function(u){return u||wiki(g.t+' video game')}).then(function(u){
-  if(u){g.c=u;touch(g);render();return true}if(manual)alert('No encontré una carátula. Tocá la imagen para poner una dirección o subir un archivo.');return false}).catch(function(){return false})}
+ if(!cfg.url||!cfg.tok){if(manual)alert('Primero configurá la sincronización: la búsqueda de carátulas usa tu Apps Script.');return Promise.resolve(false)}
+ if(!navigator.onLine)return Promise.resolve(false);
+ if(!wifiOk()&&!(manual&&confirm('Estás sin Wi-Fi. ¿Buscar igual usando datos móviles?')))return Promise.resolve(false);
+ return fetch(cfg.url,{method:'POST',body:JSON.stringify({token:cfg.tok,action:'cover',title:g.t,platform:g.p})}).then(function(r){return r.json()}).then(function(j){
+  if(j.url){g.c=j.url;touch(g);render();return true}
+  if(manual)alert(j.error||'No encontré una carátula para este juego.');return false}).catch(function(){return false})}
 $('covs').onclick=function(){var m=live().filter(function(g){return !g.c});if(!m.length){$('covMsg').textContent='Todos los juegos tienen carátula.';return}
  var n=0,i=0;(function next(){if(i>=m.length){$('covMsg').textContent='Carátulas encontradas: '+n+' de '+m.length+'.';return}
   $('covMsg').textContent='Buscando '+(i+1)+' de '+m.length+'…';findCover(m[i++],false).then(function(ok){if(ok)n++;next()})})()};
-$('img').onchange=function(e){var file=e.target.files[0];e.target.value='';if(!file||!imgFor)return;var g=imgFor,rd=new FileReader();
- rd.onload=function(){var im=new Image();im.onload=function(){var w=220,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;
-  c.getContext('2d').drawImage(im,0,0,w,h);g.c=c.toDataURL('image/jpeg',.7);touch(g);render()};im.src=rd.result};rd.readAsDataURL(file)};
 /* Sincronización con Google Sheets (Apps Script) */
-function okNet(manual){if(!navigator.onLine)return false;if(manual||!cfg.wifi)return true;var c=navigator.connection;if(c&&c.type)return c.type==='wifi'||c.type==='ethernet';return true}
+function wifiOk(){var c=navigator.connection;if(c&&c.type)return c.type==='wifi'||c.type==='ethernet';return !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)}
+function okNet(manual){if(!navigator.onLine)return false;if(!cfg.wifi||wifiOk())return true;return !!manual&&confirm('Estás sin Wi-Fi. ¿Sincronizar igual usando datos móviles?')}
 function later(){clearTimeout(timer);timer=setTimeout(function(){sync(false)},3000)}
 function sync(manual){var m=$('syncMsg');
  if(!cfg.url||!cfg.tok){if(manual)m.textContent='Completá la dirección y la clave.';return}
@@ -170,9 +167,12 @@ $('doImp').onclick=function(){doImport($('imp').value)};
 $('file').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){doImport(String(r.result))};r.readAsText(f)};
 $('exp').onclick=function(){var a=['Título\tPlataforma\tEstado\tFinalizado'];live().forEach(function(g){a.push([g.t,g.p,ST[g.s],fmt(g.f)].join('\t'))});
  var ta=$('imp');ta.value=a.join('\n');ta.focus();ta.select();$('impMsg').textContent='Copiá el texto y pegalo en Google Sheets.'};
+$('bkp').onclick=function(){var b=new Blob([JSON.stringify({app:'mis-juegos',v:2,games:games},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mis-juegos-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);$('impMsg').textContent='Copia descargada.'};
+$('rst').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result),by={},n=0;if(!j.games)throw 0;games.forEach(function(g){by[g.id]=g});
+ j.games.forEach(function(x){var l=by[x.id];if(!l){games.push(x);n++}else if((x.u||0)>(l.u||0)){Object.assign(l,x);n++}});save();render();later();$('impMsg').textContent='Copia restaurada: '+n+' juegos nuevos o actualizados.'}catch(err){$('impMsg').textContent='El archivo no parece una copia de esta app.'}};r.readAsText(f)};
 function net(){$('net').textContent=navigator.onLine?'● En línea':'○ Sin conexión: los cambios se guardan en este dispositivo'}
 window.addEventListener('online',function(){net();sync(false)});window.addEventListener('offline',net);
-if(navigator.connection)navigator.connection.addEventListener('change',function(){sync(false)});
+if(navigator.connection)navigator.connection.addEventListener('change',function(){sync(false);render()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sync(false)});
 load();$('url').value=cfg.url;$('tok').value=cfg.tok;$('wifi').checked=cfg.wifi;net();render();sync(false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});

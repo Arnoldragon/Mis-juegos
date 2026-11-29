@@ -1,5 +1,6 @@
 // Pegar en: Google Sheets > Extensiones > Apps Script
 const CLAVE = 'CAMBIA-ESTA-CLAVE';           // la misma que pondrás en la app
+const SGDB_KEY = 'PEGA-AQUI-TU-API-KEY-DE-STEAMGRIDDB'; // gratis, ver README
 const ESTADOS = ['Sin empezar','Jugando','Completado','Abandonado'];
 const COLS = ['id','titulo','plataforma','estado','finalizado','caratula','actualizado','eliminado'];
 
@@ -21,6 +22,10 @@ function leer_() {
 function doGet() { return ContentService.createTextOutput('Mis juegos: servicio activo'); }
 function doPost(e) {
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  try {
+    const b0 = JSON.parse(e.postData.contents);
+    if (b0.action === 'cover') return out(b0.token !== CLAVE ? { error: 'clave incorrecta' } : portada_(b0.title));
+  } catch (err) { return out({ error: String(err) }); }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const body = JSON.parse(e.postData.contents);
@@ -36,4 +41,15 @@ function doPost(e) {
     return out({ games: todos });
   } catch (err) { return out({ error: String(err) }); }
   finally { lock.releaseLock(); }
+}
+
+function portada_(titulo) {
+  if (!SGDB_KEY || SGDB_KEY.indexOf('PEGA') === 0) return { error: 'Falta la API key de SteamGridDB en el script' };
+  const o = { headers: { Authorization: 'Bearer ' + SGDB_KEY }, muteHttpExceptions: true };
+  const base = 'https://www.steamgriddb.com/api/v2';
+  const r = JSON.parse(UrlFetchApp.fetch(base + '/search/autocomplete/' + encodeURIComponent(titulo), o).getContentText());
+  if (!r.success || !r.data.length) return { error: 'No encontré ese juego en SteamGridDB' };
+  const g = JSON.parse(UrlFetchApp.fetch(base + '/grids/game/' + r.data[0].id + '?dimensions=600x900&types=static', o).getContentText());
+  if (!g.success || !g.data.length) return { error: 'Ese juego no tiene carátula vertical' };
+  return { url: g.data[0].thumb || g.data[0].url };
 }
