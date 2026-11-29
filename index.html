@@ -68,7 +68,7 @@ details summary{cursor:pointer;font-weight:600}
 <script>
 var ST=['Sin empezar','Jugando','Completado','Abandonado'];
 var BASE=['PC','PS1','PS2','PS3','PS4','PS5','PSP','NES','SNES','Nintendo 64','GameCube','Wii','Switch','Game Boy','Mega Drive','Xbox','Android'];
-var KEY='mis-juegos-v2',games=[],filter=-1,cfg={key:''},timer,busy=false,imgFor=null;
+var KEY='mis-juegos-v2',games=[],filter=-1,cfg={key:''},lastErr='',timer,busy=false,imgFor=null;
 function $(i){return document.getElementById(i)}
 function load(){try{games=JSON.parse(localStorage.getItem(KEY)||'[]')||[];Object.assign(cfg,JSON.parse(localStorage.getItem(KEY+'cfg')||'{}'))}catch(e){games=[]}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(games));localStorage.setItem(KEY+'cfg',JSON.stringify(cfg))}catch(e){}}
@@ -97,7 +97,8 @@ function render(){
   var s=document.createElement('select');fillSel(s,g.s);s.onchange=function(){g.s=+s.value;if(g.s===2&&!g.f)g.f=today();touch(g);render()};
   var f=document.createElement('input');f.type='date';f.value=g.f||'';f.onchange=function(){g.f=f.value;touch(g)};
   var a=document.createElement('div');a.className='acts';
-  a.appendChild(btn('🔍','Buscar carátula en internet',function(){findCover(g,true)}));
+  a.appendChild(btn('🔎','Abrir búsqueda en SteamGridDB',function(){window.open('https://www.steamgriddb.com/search/grids?term='+encodeURIComponent(g.t),'_blank','noopener')}));
+  a.appendChild(btn('🔍','Buscar carátula automáticamente',function(){findCover(g,true)}));
   a.appendChild(btn('✕','Eliminar',function(){if(confirm('¿Eliminar “'+g.t+'”?')){g.d=true;touch(g);render()}}));
   [t,p,s,f,a].forEach(function(e){fl.appendChild(e)});r.appendChild(cv);r.appendChild(fl);L.appendChild(r)});
  var C=$('chips');C.innerHTML='';
@@ -115,12 +116,12 @@ function findCover(g,manual){
  if(!navigator.onLine)return Promise.resolve(false);
  if(!wifiOk()&&!(manual&&confirm('Estás sin Wi-Fi. ¿Buscar igual usando datos móviles?')))return Promise.resolve(false);
  var h={headers:{Authorization:'Bearer '+cfg.key}},B='https://www.steamgriddb.com/api/v2';
- return fetch(B+'/search/autocomplete/'+encodeURIComponent(g.t),h).then(function(r){return r.json()}).then(function(j){
+ return fetch(B+'/search/autocomplete/'+encodeURIComponent(g.t),h).then(function(r){if(!r.ok)throw {st:r.status};return r.json()}).then(function(j){
   if(!j.success||!j.data.length)throw 'nf';return fetch(B+'/grids/game/'+j.data[0].id+'?dimensions=600x900&types=static',h)})
- .then(function(r){return r.json()}).then(function(j){var d=j.data&&j.data[0];if(!d)throw 'nf';g.c=d.thumb||d.url;touch(g);render();return true})
- .catch(function(e){if(manual)alert(e==='nf'?'No encontré una carátula para este juego. Tocá la imagen y pegá un enlace.':'No se pudo consultar SteamGridDB desde el navegador. Tocá la imagen de cada juego y pegá el enlace de la carátula.');return false})}
+ .then(function(r){if(!r.ok)throw {st:r.status};return r.json()}).then(function(j){var d=j.data&&j.data[0];if(!d)throw 'nf';g.c=d.thumb||d.url;touch(g);render();return true})
+ .catch(function(e){var m=e==='nf'?'No encontré una carátula para este juego. Probá con el título en inglés o usá 🔎 y pegá el enlace.':e&&e.st===401?'SteamGridDB rechazó la API key. Revisá que esté bien copiada.':e&&e.st?'SteamGridDB respondió con error '+e.st+'.':'El navegador no pudo consultar SteamGridDB (probablemente lo bloquea por seguridad). Usá 🔎 para abrir la búsqueda y pegá el enlace de la imagen.';lastErr=m;if(manual)alert(m);return false})}
 $('covs').onclick=function(){var m=live().filter(function(g){return !g.c});if(!m.length){$('covMsg').textContent='Todos los juegos tienen carátula.';return}
- var n=0,i=0;(function next(){if(i>=m.length){$('covMsg').textContent='Carátulas encontradas: '+n+' de '+m.length+'.'+(n?'':' Si ninguna aparece, puede que el navegador bloquee la consulta: pegá los enlaces a mano.');return}
+ var n=0,i=0;(function next(){if(i>=m.length){$('covMsg').textContent='Carátulas encontradas: '+n+' de '+m.length+'.'+(n?'':' '+lastErr);return}
   $('covMsg').textContent='Buscando '+(i+1)+' de '+m.length+'…';findCover(m[i++],false).then(function(ok){if(ok)n++;next()})})()};
 function wifiOk(){var c=navigator.connection;if(c&&c.type)return c.type==='wifi'||c.type==='ethernet';return !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)}
 function later(){}
