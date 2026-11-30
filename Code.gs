@@ -86,6 +86,8 @@ function sincronizar_(entrantes) {
     } else pend++;
   });
 
+  juegos.sort((a, b) => a.t.localeCompare(b.t, 'es', { sensitivity: 'base', numeric: true }));
+
   // Escribir la hoja
   if (n > 0) sh.getRange(2, 1, n, 8).clearContent();
   const m = juegos.length;

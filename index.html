@@ -15,7 +15,6 @@ main{max-width:980px;margin:0 auto;padding:16px}
 h1{font-size:1.4rem;margin:0}
 header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -16px 8px;padding:8px 16px}
 .ht{display:flex;flex-direction:column;min-width:0}.hb{display:flex;gap:8px}.hb button{min-width:44px;min-height:44px;font-size:1.25rem;line-height:1;padding:0 10px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}.chip{flex:none;white-space:nowrap}
 #syncMsg:empty{display:none}#syncMsg{margin:0 0 8px}
 dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);padding:16px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}dialog::backdrop{background:rgba(0,0,0,.55)}
 .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}h2{margin:0;font-size:1.1rem}
@@ -56,8 +55,7 @@ details summary{cursor:pointer;font-weight:600}
 <div class="dbtns"><button type="button" id="cAdd">Cancelar</button><button class="pri" id="btn">Agregar</button></div>
 </form></dialog>
 <datalist id="plats"></datalist>
-<div class="tools" style="margin-bottom:8px"><input type="search" id="q" placeholder="Buscar juego o plataforma…"></div>
-<div class="chips" id="chips"></div>
+<div class="tools"><input type="search" id="q" placeholder="Buscar juego o plataforma…"><span id="chips" style="display:contents"></span></div>
 <div class="box"><p class="cnt" id="cnt"></p><div id="list"></div>
 </div>
 
@@ -95,6 +93,7 @@ function btn(txt,title,fn){var b=document.createElement('button');b.textContent=
 function render(){
  plats();var q=$('q').value.trim().toLowerCase();
  var rows=live().filter(function(g){return (filter<0||g.s===filter)&&(!q||(g.t+' '+g.p).toLowerCase().indexOf(q)>=0)});
+ rows.sort(function(a,b){return a.t.localeCompare(b.t,'es',{sensitivity:'base',numeric:true})});
  $('cnt').textContent=rows.length+' de '+live().length+' juegos';
  var L=$('list');L.innerHTML='';
  if(!rows.length)L.innerHTML='<div class="empty">No hay juegos para mostrar. Agregá el primero arriba.</div>';
