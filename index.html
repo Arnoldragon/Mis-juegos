@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f2a44">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <title>Mis juegos</title>
 <style>
 :root{--bg:#f4f5f8;--card:#fff;--tx:#1b1f2a;--mut:#626878;--bd:#d8dbe4;--ac:#2d5fd0;
@@ -25,7 +25,7 @@ label{display:flex;flex-direction:column;font-size:.75rem;color:var(--mut);gap:3
 .tools input[type=search]{flex:1;min-width:140px}
 .chip{border-radius:999px;padding:5px 12px;font-size:.85rem}.chip.on{outline:2px solid var(--ac)}
 .row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
-.cov{flex:none;width:64px;height:88px;border-radius:6px;background:var(--s0);color:var(--s0t);display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;padding:0;border:1px solid var(--bd)}
+.cov{flex:none;width:110px;height:165px;border-radius:6px;background:var(--s0);color:var(--s0t);display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;padding:0;border:1px solid var(--bd)}
 .cov img{width:100%;height:100%;object-fit:cover}
 .fl{flex:1;display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;min-width:0}
 .fl input,.fl select{width:100%}
@@ -36,7 +36,7 @@ select.s2{background:var(--s2);color:var(--s2t)}select.s3{background:var(--s3);c
 .empty{color:var(--mut);text-align:center;padding:24px 0}
 textarea{width:100%;min-height:100px;font-family:ui-monospace,monospace;font-size:.85rem}
 details summary{cursor:pointer;font-weight:600}
-@media(max-width:640px){#add{grid-template-columns:1fr 1fr}#add label:first-child{grid-column:1/-1}
+@media(max-width:640px){.cov{width:88px;height:132px}#add{grid-template-columns:1fr 1fr}#add label:first-child{grid-column:1/-1}
 .fl{grid-template-columns:1fr 1fr}.fl .t{grid-column:1/-1}.acts{grid-column:1/-1}}
 </style></head><body><main>
 <header><h1>🎮 Mis juegos</h1><span class="net" id="net"></span></header>
@@ -50,11 +50,11 @@ details summary{cursor:pointer;font-weight:600}
 <datalist id="plats"></datalist>
 <div class="tools"><input type="search" id="q" placeholder="Buscar juego o plataforma…"><span id="chips" style="display:contents"></span></div>
 <div class="box"><p class="cnt" id="cnt"></p><div id="list"></div>
-<button id="covs">Buscar carátulas faltantes</button> <span class="msg" id="covMsg"></span></div>
+<button id="covs">Sincronizar y buscar carátulas</button> <span class="msg" id="syncMsg"></span></div>
 
-<details class="box"><summary>Carátulas (SteamGridDB)</summary>
-<p class="msg">Las carátulas no se descargan ni se guardan: solo se guarda el texto del enlace y la imagen se muestra desde internet cuando hay Wi-Fi. Para buscarlas solas pegá tu API key gratuita de SteamGridDB (queda guardada solo en este navegador). También podés tocar la carátula de un juego y pegar el enlace de la imagen.</p>
-<div class="tools"><input id="key" placeholder="API key de SteamGridDB" style="flex:1" autocomplete="off"></div></details>
+<details class="box"><summary>Sincronización con Google</summary>
+<p class="msg">Guarda tu lista en tu hoja de Google y el script busca las carátulas solo (se guardan únicamente como enlaces, no se descargan imágenes). Sincroniza solo con Wi-Fi. Pegá la URL de la aplicación web del script y tu clave.</p>
+<div class="tools"><input id="url" placeholder="URL del script (termina en /exec)" style="flex:2" autocomplete="off"><input id="tok" placeholder="Clave de sincronización" style="flex:1" autocomplete="off"></div></details>
 
 <details class="box"><summary>Importar / exportar</summary>
 <p class="msg">Copiá las celdas de tu hoja (Título, Plataforma, Estado, Finalizado) y pegalas acá, o subí un .csv. Los repetidos se omiten.</p>
@@ -68,7 +68,7 @@ details summary{cursor:pointer;font-weight:600}
 <script>
 var ST=['Sin empezar','Jugando','Completado','Abandonado'];
 var BASE=['PC','PS1','PS2','PS3','PS4','PS5','PSP','NES','SNES','Nintendo 64','GameCube','Wii','Switch','Game Boy','Mega Drive','Xbox','Android'];
-var KEY='mis-juegos-v2',games=[],filter=-1,cfg={key:''},lastErr='',timer,busy=false,imgFor=null;
+var KEY='mis-juegos-v2',games=[],filter=-1,cfg={url:'',tok:'',last:0},lastErr='',timer,busy=false,imgFor=null;
 function $(i){return document.getElementById(i)}
 function load(){try{games=JSON.parse(localStorage.getItem(KEY)||'[]')||[];Object.assign(cfg,JSON.parse(localStorage.getItem(KEY+'cfg')||'{}'))}catch(e){games=[]}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(games));localStorage.setItem(KEY+'cfg',JSON.stringify(cfg))}catch(e){}}
@@ -97,8 +97,6 @@ function render(){
   var s=document.createElement('select');fillSel(s,g.s);s.onchange=function(){g.s=+s.value;if(g.s===2&&!g.f)g.f=today();touch(g);render()};
   var f=document.createElement('input');f.type='date';f.value=g.f||'';f.onchange=function(){g.f=f.value;touch(g)};
   var a=document.createElement('div');a.className='acts';
-  a.appendChild(btn('🔎','Abrir búsqueda en SteamGridDB',function(){window.open('https://www.steamgriddb.com/search/grids?term='+encodeURIComponent(g.t),'_blank','noopener')}));
-  a.appendChild(btn('🔍','Buscar carátula automáticamente',function(){findCover(g,true)}));
   a.appendChild(btn('✕','Eliminar',function(){if(confirm('¿Eliminar “'+g.t+'”?')){g.d=true;touch(g);render()}}));
   [t,p,s,f,a].forEach(function(e){fl.appendChild(e)});r.appendChild(cv);r.appendChild(fl);L.appendChild(r)});
  var C=$('chips');C.innerHTML='';
@@ -110,22 +108,35 @@ function add(){var t=$('t').value.trim();if(!t){$('t').focus();return}
  var s=+$('s').value,f=$('f').value;if(s===2&&!f)f=today();
  var g={id:uid(),t:t,p:$('p').value.trim(),s:s,f:f,c:'',u:Date.now()};games.unshift(g);save();
  $('t').value='';$('f').value='';fillSel($('s'),0);render();$('t').focus();findCover(g,false);later()}
-/* Carátulas: se busca el enlace en SteamGridDB. Solo se guarda el texto del enlace, nunca la imagen. */
+/* Sincronización con Google (Apps Script). Las carátulas se buscan en el servidor de Google y solo se guarda el enlace. */
+function post(o){o.tok=cfg.tok;return fetch(cfg.url,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function sync(manual){
+ if(!cfg.url||!cfg.tok){if(manual)alert('Pegá la URL del script y la clave en “Sincronización con Google”.');return Promise.resolve(false)}
+ if(!navigator.onLine){if(manual)alert('No hay conexión.');return Promise.resolve(false)}
+ if(busy)return Promise.resolve(false);
+ if(!wifiOk()){if(manual)$('syncMsg').textContent='Sin Wi-Fi: se sincroniza cuando te conectes.';return Promise.resolve(false)}
+ busy=true;var t0=Date.now(),msg=$('syncMsg');msg.textContent='Sincronizando…';
+ var out=games.filter(function(g){return (g.u||0)>cfg.last});
+ return post({games:out}).then(function(j){
+  if(!j.ok)throw new Error(j.err||'error');
+  var by={};games.forEach(function(g){by[g.id]=g});
+  j.games.forEach(function(x){var l=by[x.id];if(!l)games.push(x);else if((x.u||0)>(l.u||0))Object.assign(l,x);else if(!l.c&&x.c)l.c=x.c});
+  (j.del||[]).forEach(function(d){var l=by[d[0]];if(l&&!l.d&&d[1]>=(l.u||0)){l.d=true;l.u=d[1]}});
+  cfg.last=t0;save();render();busy=false;
+  msg.textContent='Sincronizado '+new Date().toTimeString().slice(0,5)+(j.pend?' · faltan '+j.pend+' carátulas…':'')+(j.cerr?' · '+j.cerr:'');
+  if(j.pend&&j.prog)return sync(false);return true})
+ .catch(function(e){busy=false;msg.textContent='No se pudo sincronizar: '+(e&&e.message||e);return false})}
 function findCover(g,manual){
- if(!cfg.key){if(manual)alert('Pegá tu API key de SteamGridDB en “Carátulas”, o tocá la imagen y pegá un enlace.');return Promise.resolve(false)}
+ if(!cfg.url||!cfg.tok){if(manual)alert('Configurá primero la sincronización con Google, o tocá la imagen y pegá un enlace.');return Promise.resolve(false)}
  if(!navigator.onLine)return Promise.resolve(false);
- if(!wifiOk()&&!(manual&&confirm('Estás sin Wi-Fi. ¿Buscar igual usando datos móviles?')))return Promise.resolve(false);
- var h={headers:{Authorization:'Bearer '+cfg.key}},B='https://www.steamgriddb.com/api/v2';
- return fetch(B+'/search/autocomplete/'+encodeURIComponent(g.t),h).then(function(r){if(!r.ok)throw {st:r.status};return r.json()}).then(function(j){
-  if(!j.success||!j.data.length)throw 'nf';return fetch(B+'/grids/game/'+j.data[0].id+'?dimensions=600x900&types=static',h)})
- .then(function(r){if(!r.ok)throw {st:r.status};return r.json()}).then(function(j){var d=j.data&&j.data[0];if(!d)throw 'nf';g.c=d.thumb||d.url;touch(g);render();return true})
- .catch(function(e){var m=e==='nf'?'No encontré una carátula para este juego. Probá con el título en inglés o usá 🔎 y pegá el enlace.':e&&e.st===401?'SteamGridDB rechazó la API key. Revisá que esté bien copiada.':e&&e.st?'SteamGridDB respondió con error '+e.st+'.':'El navegador no pudo consultar SteamGridDB (probablemente lo bloquea por seguridad). Usá 🔎 para abrir la búsqueda y pegá el enlace de la imagen.';lastErr=m;if(manual)alert(m);return false})}
-$('covs').onclick=function(){var m=live().filter(function(g){return !g.c});if(!m.length){$('covMsg').textContent='Todos los juegos tienen carátula.';return}
- var n=0,i=0;(function next(){if(i>=m.length){$('covMsg').textContent='Carátulas encontradas: '+n+' de '+m.length+'.'+(n?'':' '+lastErr);return}
-  $('covMsg').textContent='Buscando '+(i+1)+' de '+m.length+'…';findCover(m[i++],false).then(function(ok){if(ok)n++;next()})})()};
+ if(!wifiOk())return Promise.resolve(false);
+ return post({cover:g.t}).then(function(j){
+  if(!j.ok||!j.url){if(manual)alert(j.err||'No encontré una carátula. Probá con el título en inglés o usá 🔎 y pegá el enlace.');return false}
+  g.c=j.url;touch(g);render();return true}).catch(function(){if(manual)alert('No se pudo consultar. Revisá la URL y la clave del script.');return false})}
+$('covs').onclick=function(){sync(true)};
 function wifiOk(){var c=navigator.connection;if(c&&c.type)return c.type==='wifi'||c.type==='ethernet';return !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)}
-function later(){}
-$('key').onchange=function(){cfg.key=$('key').value.trim();save()};
+function later(){clearTimeout(timer);timer=setTimeout(function(){sync(false)},4000)}
+$('url').onchange=function(){cfg.url=$('url').value.trim();save();later()};$('tok').onchange=function(){cfg.tok=$('tok').value.trim();save();later()};
 /* Importar / exportar */
 function parse(text){var first=text.split(/\r?\n/)[0]||'';
  var dl=first.indexOf('\t')>=0?'\t':(first.split(';').length>first.split(',').length?';':',');
@@ -159,8 +170,8 @@ $('bkp').onclick=function(){var b=new Blob([JSON.stringify({app:'mis-juegos',v:2
 $('rst').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result),by={},n=0;if(!j.games)throw 0;games.forEach(function(g){by[g.id]=g});
  j.games.forEach(function(x){var l=by[x.id];if(!l){games.push(x);n++}else if((x.u||0)>(l.u||0)){Object.assign(l,x);n++}});save();render();later();$('impMsg').textContent='Copia restaurada: '+n+' juegos nuevos o actualizados.'}catch(err){$('impMsg').textContent='El archivo no parece una copia de esta app.'}};r.readAsText(f)};
 function net(){$('net').textContent=navigator.onLine?'● En línea':'○ Sin conexión: los cambios se guardan en este dispositivo'}
-window.addEventListener('online',net);window.addEventListener('offline',net);
-if(navigator.connection)navigator.connection.addEventListener('change',render);
-load();$('key').value=cfg.key||'';net();render();
+window.addEventListener('online',function(){net();later()});window.addEventListener('offline',net);
+if(navigator.connection)navigator.connection.addEventListener('change',function(){render();later()});
+load();$('url').value=cfg.url||'';$('tok').value=cfg.tok||'';net();render();later();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script></body></html>
