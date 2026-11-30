@@ -97,6 +97,7 @@ function render(){
   var s=document.createElement('select');fillSel(s,g.s);s.onchange=function(){g.s=+s.value;if(g.s===2&&!g.f)g.f=today();touch(g);render()};
   var f=document.createElement('input');f.type='date';f.value=g.f||'';f.onchange=function(){g.f=f.value;touch(g)};
   var a=document.createElement('div');a.className='acts';
+  a.appendChild(btn('↻','Buscar de nuevo la carátula con el título actual',function(){if(g.c&&!confirm('Ya tiene una carátula. ¿Buscar otra con el título actual?'))return;findCover(g,true)}));
   a.appendChild(btn('✕','Eliminar',function(){if(confirm('¿Eliminar “'+g.t+'”?')){g.d=true;touch(g);render()}}));
   [t,p,s,f,a].forEach(function(e){fl.appendChild(e)});r.appendChild(cv);r.appendChild(fl);L.appendChild(r)});
  var C=$('chips');C.innerHTML='';
@@ -129,7 +130,7 @@ function sync(manual){
 function findCover(g,manual){
  if(!cfg.url||!cfg.tok){if(manual)alert('Configurá primero la sincronización con Google, o tocá la imagen y pegá un enlace.');return Promise.resolve(false)}
  if(!navigator.onLine)return Promise.resolve(false);
- if(!wifiOk())return Promise.resolve(false);
+ if(!wifiOk()){if(manual)alert('Sin Wi-Fi: la carátula se busca solo con Wi-Fi.');return Promise.resolve(false)}
  return post({cover:g.t}).then(function(j){
   if(!j.ok||!j.url){if(manual)alert(j.err||'No encontré una carátula. Probá con el título en inglés o usá 🔎 y pegá el enlace.');return false}
   g.c=j.url;touch(g);render();return true}).catch(function(){if(manual)alert('No se pudo consultar. Revisá la URL y la clave del script.');return false})}
