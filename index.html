@@ -88,7 +88,7 @@ dialog .box input,dialog .box textarea{background:var(--bg)}
 @media(max-width:640px){.ct{font-size:.82rem;padding:7px 8px 9px}.ct small{font-size:.8rem}#dAdd input,#dAdd select{min-height:48px}}
 
 /* v7: ventana de cada juego más grande */
-@media(min-width:641px){#dGame{width:min(800px,calc(100% - 24px));padding:28px}.gcov{width:210px}.gtop{gap:24px}.gf{gap:12px}}
+@media(min-width:641px){#dGame{width:min(760px,calc(100% - 24px));padding:28px}.gcov{width:210px}.gtop{gap:24px}.gf{gap:12px}}
 #dGame h2{font-size:1.4rem}
 #dGame .fld{font-size:.92rem;gap:6px}
 #dGame input,#dGame select{padding:12px;font-size:1.05rem;min-height:50px}
@@ -201,7 +201,10 @@ function openGame(g){
  ft.appendChild(rm);B.appendChild(ft);
  $('dGame').showModal()}
 $('cGame').onclick=function(){$('dGame').close()};
-$('dGame').addEventListener('click',function(e){var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close()});
+/* Cerrar al tocar fuera de la ventana (solo si el clic empezó y terminó afuera, para no cerrar al arrastrar texto) */
+function closeOutside(d){var dn=false;function out(e){var r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
+ d.addEventListener('mousedown',function(e){dn=out(e)});d.addEventListener('click',function(e){if(dn&&out(e))d.close();dn=false})}
+closeOutside($('dGame'));closeOutside($('dAdd'));
 var addPick;
 /* Selector de plataformas: las de siempre + las que agregues (se guardan en este navegador) + las que ya usan tus juegos */
 function platList(){var set={};BASE.concat(cfg.plats||[]).concat(live().map(function(g){return g.p})).forEach(function(p){if(p)set[p]=1});
