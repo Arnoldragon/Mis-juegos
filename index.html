@@ -87,17 +87,19 @@ dialog .box input,dialog .box textarea{background:var(--bg)}
 #dAdd .dbtns{margin-top:6px}#dAdd .dbtns button{min-height:50px;font-size:1.05rem;padding:0 26px}
 @media(max-width:640px){.ct{font-size:.82rem;padding:7px 8px 9px}.ct small{font-size:.8rem}#dAdd input,#dAdd select{min-height:48px}}
 
-/* v7: ventana de cada juego más grande */
-@media(min-width:641px){#dGame{width:min(760px,calc(100% - 24px));padding:28px}.gcov{width:210px}.gtop{gap:24px}.gf{gap:12px}}
-#dGame h2{font-size:1.4rem}
-#dGame .fld{font-size:.92rem;gap:6px}
-#dGame input,#dGame select{padding:12px;font-size:1.05rem;min-height:50px}
-#dGame .hint{font-size:.9rem}
-#dGame .seg{min-height:52px;font-size:1.05rem}
-#dGame .gact button{min-height:48px;font-size:1rem;padding:0 20px}
-#dGame .rm{font-size:.95rem;padding:10px 18px;min-height:0}
-#dGame .pnew button{min-height:50px}
-@media(max-width:640px){.gcov{width:112px}#dGame .seg{min-height:48px}}
+/* v7: ventana de cada juego (tamaño intermedio) */
+@media(min-width:641px){#dGame{width:min(760px,calc(100% - 24px));padding:24px}.gcov{width:185px}.gtop{gap:20px}.gf{gap:10px}}
+#dGame h2{font-size:1.25rem}
+#dGame .fld{font-size:.85rem;gap:5px}
+#dGame input,#dGame select{padding:10px 12px;font-size:.97rem;min-height:44px}
+#dGame .hint{font-size:.82rem}
+#dGame .segs{margin:14px 0 8px}
+#dGame .seg{min-height:44px;font-size:.95rem}
+#dGame .gact button{min-height:42px;font-size:.92rem;padding:0 16px}
+#dGame .gfoot{margin-top:18px}
+#dGame .rm{font-size:.85rem;padding:8px 14px;min-height:0}
+#dGame .pnew button{min-height:44px}
+@media(max-width:640px){.gcov{width:104px}#dGame .seg{min-height:44px}}
 </style></head><body><main>
 <header><div class="ht"><h1>🎮 Mis juegos</h1><span class="net" id="net"></span></div><div class="hb"><button id="hsync" title="Sincronizar" aria-label="Sincronizar">⟳</button><button class="pri" id="hadd" title="Agregar juego" aria-label="Agregar juego">＋</button><button id="hmenu" title="Menú" aria-label="Menú">☰</button></div></header>
 <div class="msg" id="syncMsg"></div>
