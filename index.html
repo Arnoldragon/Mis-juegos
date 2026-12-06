@@ -11,7 +11,7 @@
 --s0:#383d50;--s0t:#d4d7e2;--s1:#1d4a2e;--s1t:#b6efc8;--s2:#5a4710;--s2t:#fbe8a0;--s3:#5a2420;--s3t:#f8c9c5}}
 *{box-sizing:border-box}
 body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:980px;margin:0 auto;padding:16px}
+main{max-width:1100px;margin:0 auto;padding:16px}
 h1{font-size:1.4rem;margin:0}
 header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -16px 8px;padding:8px 16px}
 .ht{display:flex;flex-direction:column;min-width:0}.hb{display:flex;gap:8px}.hb button{min-width:44px;min-height:44px;font-size:1.25rem;line-height:1;padding:0 10px}
@@ -27,22 +27,36 @@ button{cursor:pointer}button.pri{background:var(--ac);color:#fff;border-color:va
 #add{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 label{display:flex;flex-direction:column;font-size:.75rem;color:var(--mut);gap:3px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.tools input[type=search]{flex:1;min-width:140px}
+.tools input[type=search]{flex:1 1 260px;max-width:440px;min-width:140px}
 .chip{border-radius:999px;padding:5px 12px;font-size:.85rem}.chip.on{outline:2px solid var(--ac)}
-.row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
-.cov{flex:none;width:110px;height:165px;border-radius:6px;background:var(--s0);color:var(--s0t);display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;padding:0;border:1px solid var(--bd)}
-.cov img{width:100%;height:100%;object-fit:cover}
-.fl{flex:1;display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;min-width:0}
-.fl input,.fl select{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{display:block;width:100%;padding:0;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.card:hover{border-color:var(--ac)}
+.pw{position:relative}
+.cvw{aspect-ratio:2/3;background:var(--s0)}
+.cvw img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:800;font-size:1rem;line-height:1.1;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.6);overflow:hidden;overflow-wrap:anywhere}
+.bd{position:absolute;top:7px;right:7px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(15,19,32,.85);box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.b0{background:#6b7391}.b1{background:#3fa56b}.b2{background:#d9a62e}.b3{background:#d65a5a}
+.ct{padding:8px 10px 10px;font-size:.82rem}.ct b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct small{color:var(--mut)}
+.gtop{display:flex;gap:16px;align-items:flex-start}
+.gcov{flex:none;width:140px;padding:0;border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+.gf{flex:1;min-width:0;display:grid;gap:8px}.gf input{width:100%}
+.hint{font-size:.78rem;color:var(--mut);margin:8px 0 0}
+.segs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 8px}
+.seg{flex:1;min-width:90px;min-height:42px;font-weight:600;color:var(--mut)}
+.seg.on{color:#fff;border-color:transparent}.seg.on.b2{color:#1b1f2a}
+.gact{display:flex;gap:8px;flex-wrap:wrap}.gact button{min-height:40px}
+.gfoot{margin-top:22px;padding-top:12px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end}
+.rm{background:none;color:#d6564e;border-color:#a8433d;font-size:.85rem}
 select.s0{background:var(--s0);color:var(--s0t)}select.s1{background:var(--s1);color:var(--s1t)}
 select.s2{background:var(--s2);color:var(--s2t)}select.s3{background:var(--s3);color:var(--s3t)}select{font-weight:600}
-.acts{display:flex;gap:4px}
 .cnt,.msg{font-size:.85rem;color:var(--mut)}.cnt{margin:0 0 6px}.msg{margin:6px 0}
-.empty{color:var(--mut);text-align:center;padding:24px 0}
+.empty{grid-column:1/-1;color:var(--mut);text-align:center;padding:24px 0}
 textarea{width:100%;min-height:100px;font-family:ui-monospace,monospace;font-size:.85rem}
 details summary{cursor:pointer;font-weight:600}
-@media(max-width:640px){.cov{width:88px;height:132px}dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:14px 14px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-.fl{grid-template-columns:1fr 1fr}.fl .t{grid-column:1/-1}.fl input[type=date]{grid-column:1/-1}.acts{grid-column:1/-1;justify-content:space-between;margin-top:6px}.acts button{min-width:52px;min-height:42px}}
+@media(max-width:640px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:14px 14px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}.ph{font-size:.8rem;padding:8px}.gcov{width:96px}.gtop{gap:12px}}
 </style></head><body><main>
 <header><div class="ht"><h1>🎮 Mis juegos</h1><span class="net" id="net"></span></div><div class="hb"><button id="hsync" title="Sincronizar" aria-label="Sincronizar">⟳</button><button class="pri" id="hadd" title="Agregar juego" aria-label="Agregar juego">＋</button><button id="hmenu" title="Menú" aria-label="Menú">☰</button></div></header>
 <div class="msg" id="syncMsg"></div>
@@ -54,10 +68,10 @@ details summary{cursor:pointer;font-weight:600}
 <label class="w">Finalizado<input id="f" type="date"></label>
 <div class="dbtns"><button type="button" id="cAdd">Cancelar</button><button class="pri" id="btn">Agregar</button></div>
 </form></dialog>
+<dialog id="dGame"><div class="dh"><h2>Juego</h2><button id="cGame" aria-label="Cerrar">✕</button></div><div id="gBody"></div></dialog>
 <datalist id="plats"></datalist>
 <div class="tools"><input type="search" id="q" placeholder="Buscar juego o plataforma…"><span id="chips" style="display:contents"></span></div>
-<div class="box"><p class="cnt" id="cnt"></p><div id="list"></div>
-</div>
+<p class="cnt" id="cnt"></p><div id="list" class="grid"></div>
 
 <dialog id="dMenu"><div class="dh"><h2>Menú</h2><button id="cMenu" aria-label="Cerrar">✕</button></div>
 <button class="pri" id="covs" style="width:100%;min-height:44px;margin-bottom:12px">Sincronizar y buscar carátulas</button>
@@ -90,32 +104,63 @@ function live(){return games.filter(function(g){return !g.d})}
 function plats(){var set={};BASE.concat(live().map(function(g){return g.p})).forEach(function(p){if(p)set[p]=1});
  var dl=$('plats');dl.innerHTML='';Object.keys(set).sort().forEach(function(p){var o=document.createElement('option');o.value=p;dl.appendChild(o)})}
 function btn(txt,title,fn){var b=document.createElement('button');b.textContent=txt;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b}
+var IC=['<svg viewBox="0 0 24 24" width="13" height="13" fill="#fff"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ '<svg viewBox="0 0 24 24" width="13" height="13" fill="#fff"><path d="M8 5v14l11-7z"/></svg>',
+ '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'];
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function ph(g){var d=document.createElement('div'),h=hue(g.t);d.className='ph';d.style.background='linear-gradient(160deg,hsl('+h+',55%,40%),hsl('+((h+55)%360)+',50%,15%))';d.textContent=g.t;return d}
+/* La carátula solo se muestra con Wi-Fi y siempre como enlace: el navegador la pide a internet, la app no la guarda */
+function cover(g){var w=document.createElement('div');w.className='cvw';
+ if(g.c&&wifiOk()){var im=document.createElement('img');im.loading='lazy';im.referrerPolicy='no-referrer';im.src=g.c;im.alt='Carátula de '+g.t;im.onerror=function(){if(im.parentNode===w)w.replaceChild(ph(g),im)};w.appendChild(im)}else w.appendChild(ph(g));
+ return w}
 function render(){
- plats();var q=$('q').value.trim().toLowerCase();
- var rows=live().filter(function(g){return (filter<0||g.s===filter)&&(!q||(g.t+' '+g.p).toLowerCase().indexOf(q)>=0)});
+ plats();var raw=$('q').value.trim(),q=nk(raw),srch=!!q;
+ var rows=live().filter(function(g){return srch?nk(g.t+' '+g.p).indexOf(q)>=0:(filter<0||g.s===filter)});
  rows.sort(function(a,b){return a.t.localeCompare(b.t,'es',{sensitivity:'base',numeric:true})});
- $('cnt').textContent=rows.length+' de '+live().length+' juegos';
+ $('cnt').textContent=rows.length+' de '+live().length+' juegos'+(srch?' · buscando en toda la lista':'');
  var L=$('list');L.innerHTML='';
- if(!rows.length)L.innerHTML='<div class="empty">No hay juegos para mostrar. Agregá el primero arriba.</div>';
+ if(!rows.length){var e=document.createElement('div');e.className='empty';e.textContent=srch?'No tenés “'+raw+'” en tu lista.':'No hay juegos para mostrar. Agregá el primero con ＋.';L.appendChild(e)}
  rows.forEach(function(g){
-  var r=document.createElement('div');r.className='row';
-  var cv=document.createElement('button');cv.className='cov';cv.title='Cambiar carátula';cv.setAttribute('aria-label','Cambiar carátula');
-  if(g.c&&wifiOk()){var im=document.createElement('img');im.loading='lazy';im.referrerPolicy='no-referrer';im.src=g.c;im.alt='Carátula de '+g.t;im.onerror=function(){cv.textContent='🎮'};cv.appendChild(im)}else cv.textContent='🎮';
-  cv.onclick=function(){var u=prompt('Enlace de la imagen (clic derecho sobre la imagen → copiar dirección de imagen). Vacío para quitarla.',g.c||'');if(u===null)return;g.c=u.trim();touch(g);render()};
-  var fl=document.createElement('div');fl.className='fl';
-  var t=document.createElement('input');t.value=g.t;t.className='t';t.onchange=function(){g.t=t.value.trim()||g.t;touch(g)};
-  var p=document.createElement('input');p.value=g.p;p.setAttribute('list','plats');p.placeholder='Plataforma';p.onchange=function(){g.p=p.value.trim();touch(g);plats()};
-  var s=document.createElement('select');fillSel(s,g.s);s.onchange=function(){g.s=+s.value;if(g.s===2&&!g.f)g.f=today();touch(g);render()};
-  var f=document.createElement('input');f.type='date';f.value=g.f||'';f.onchange=function(){g.f=f.value;touch(g)};
-  var a=document.createElement('div');a.className='acts';
-  a.appendChild(btn('↻','Buscar de nuevo la carátula con el título actual',function(){if(g.c&&!confirm('Ya tiene una carátula. ¿Buscar otra con el título actual?'))return;findCover(g,true)}));
-  a.appendChild(btn('✕','Eliminar',function(){if(confirm('¿Eliminar “'+g.t+'”?')){g.d=true;touch(g);render()}}));
-  [t,p,s,f,a].forEach(function(e){fl.appendChild(e)});r.appendChild(cv);r.appendChild(fl);L.appendChild(r)});
+  var c=document.createElement('button');c.className='card';c.onclick=function(){openGame(g)};
+  var pw=document.createElement('div');pw.className='pw';pw.appendChild(cover(g));
+  var bd=document.createElement('span');bd.className='bd b'+g.s;bd.title=ST[g.s];bd.innerHTML=IC[g.s];pw.appendChild(bd);
+  var ct=document.createElement('div');ct.className='ct';var b=document.createElement('b');b.textContent=g.t;var sm=document.createElement('small');sm.textContent=g.p||'';ct.appendChild(b);ct.appendChild(sm);
+  c.appendChild(pw);c.appendChild(ct);L.appendChild(c)});
  var C=$('chips');C.innerHTML='';
  [['Todos',-1]].concat(ST.map(function(n,i){return [n,i]})).forEach(function(x){
-  var b=document.createElement('button');b.textContent=x[0];b.className='chip'+(filter===x[1]?' on':'');
+  var b=document.createElement('button');b.textContent=x[0];b.className='chip'+(filter===x[1]&&!srch?' on':'');
   if(x[1]>=0){b.style.background='var(--s'+x[1]+')';b.style.color='var(--s'+x[1]+'t)'}
-  b.onclick=function(){filter=x[1];render()};C.appendChild(b)})}
+  b.onclick=function(){filter=x[1];$('q').value='';render()};C.appendChild(b)})}
+/* Ventana de cada juego: mismos datos y mismas acciones que antes (editar, cambiar carátula, buscar otra, eliminar) */
+function openGame(g){
+ var B=$('gBody');B.innerHTML='';
+ var top=document.createElement('div');top.className='gtop';
+ var cvb=document.createElement('button');cvb.className='gcov';cvb.title='Cambiar carátula';cvb.setAttribute('aria-label','Cambiar carátula');
+ function paint(){cvb.innerHTML='';cvb.appendChild(cover(g))}paint();
+ cvb.onclick=function(){var u=prompt('Enlace de la imagen (clic derecho sobre la imagen → copiar dirección de imagen). Vacío para quitarla.',g.c||'');if(u===null)return;g.c=u.trim();touch(g);paint();render()};
+ var f=document.createElement('div');f.className='gf';
+ function field(lbl,el){var l=document.createElement('label');l.appendChild(document.createTextNode(lbl));l.appendChild(el);f.appendChild(l)}
+ var t=document.createElement('input');t.value=g.t;t.onchange=function(){g.t=t.value.trim()||g.t;t.value=g.t;touch(g);paint();render()};
+ var p=document.createElement('input');p.value=g.p;p.setAttribute('list','plats');p.placeholder='Plataforma';p.onchange=function(){g.p=p.value.trim();touch(g);plats();render()};
+ var dt=document.createElement('input');dt.type='date';dt.value=g.f||'';dt.onchange=function(){g.f=dt.value;touch(g)};
+ field('Título',t);field('Plataforma',p);field('Finalizado',dt);
+ var hint=document.createElement('p');hint.className='hint';hint.textContent='Si la carátula no es la correcta, tocala y pegá el enlace de otra imagen.';
+ f.appendChild(hint);
+ top.appendChild(cvb);top.appendChild(f);B.appendChild(top);
+ var sg=document.createElement('div');sg.className='segs';
+ function paintSeg(){sg.innerHTML='';ST.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.className='seg'+(g.s===i?' on b'+i:'');
+  b.onclick=function(){g.s=i;if(i===2&&!g.f){g.f=today();dt.value=g.f}touch(g);paintSeg();render()};sg.appendChild(b)})}
+ paintSeg();B.appendChild(sg);
+ var act=document.createElement('div');act.className='gact';
+ act.appendChild(btn('↻ Buscar otra carátula','Buscar de nuevo la carátula con el título actual',function(){if(g.c&&!confirm('Ya tiene una carátula. ¿Buscar otra con el título actual?'))return;findCover(g,true).then(paint)}));
+ B.appendChild(act);
+ var ft=document.createElement('div');ft.className='gfoot';
+ var rm=btn('Quitar de mi lista','Eliminar',function(){if(confirm('¿Eliminar “'+g.t+'”?')){g.d=true;touch(g);$('dGame').close();render()}});rm.className='rm';rm.textContent='Quitar de mi lista';
+ ft.appendChild(rm);B.appendChild(ft);
+ $('dGame').showModal()}
+$('cGame').onclick=function(){$('dGame').close()};
+$('dGame').addEventListener('click',function(e){var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close()});
 function add(){var t=$('t').value.trim();if(!t){$('t').focus();return}
  var s=+$('s').value,f=$('f').value;if(s===2&&!f)f=today();
  var g={id:uid(),t:t,p:$('p').value.trim(),s:s,f:f,c:'',u:Date.now()};games.unshift(g);save();
